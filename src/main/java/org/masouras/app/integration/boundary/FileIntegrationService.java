@@ -3,7 +3,6 @@ package org.masouras.app.integration.boundary;
 import jakarta.annotation.Nullable;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.Validate;
 import org.masouras.app.artemis.business.printing.boundary.ProduceArtemisPrintingJob;
@@ -18,7 +17,6 @@ import java.io.File;
 import java.util.List;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class FileIntegrationService {
     private final FilesFacade filesFacade;
@@ -50,6 +48,4 @@ public class FileIntegrationService {
                 .filter(file -> file.exists() && file.isFile())
                 .forEach(file -> filesFacade.moveFile(file, errorFolder));
     }
-
-
 }

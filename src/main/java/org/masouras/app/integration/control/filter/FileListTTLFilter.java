@@ -7,10 +7,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -28,7 +25,7 @@ public class FileListTTLFilter implements FileListFilter<File> {
     @Override
     public @NonNull List<File> filterFiles(File[] files) {
         if (ArrayUtils.isEmpty(files)) return Collections.emptyList();
-        return Arrays.stream(files)
+        return Arrays.stream(Objects.requireNonNull(files))
                 .filter(this::accept)
                 .collect(Collectors.toList());
     }

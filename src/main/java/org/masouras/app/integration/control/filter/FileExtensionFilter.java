@@ -8,10 +8,7 @@ import org.springframework.integration.file.filters.FileListFilter;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component
@@ -23,7 +20,7 @@ public class FileExtensionFilter implements FileListFilter<File> {
     @Override
     public @NonNull List<File> filterFiles(File[] files) {
         if (ArrayUtils.isEmpty(files)) return Collections.emptyList();
-        return Arrays.stream(files)
+        return Arrays.stream(Objects.requireNonNull(files))
                 .filter(this::accept)
                 .collect(Collectors.toList());
     }

@@ -59,13 +59,13 @@ public class FileIntegrationConfig {
                         e -> e.poller(Pollers.fixedDelay(1000).maxMessagesPerPoll(100)))
 
                 .channel(MessageChannels.executor(Executors.newFixedThreadPool(threadPoolSize)))
-                .handle(fileProcessorInitial(fileIntegrationService, errorFolder))
+                .handle(fileProcessorInitial(fileIntegrationService))
 
                 .channel(MessageChannels.executor(Executors.newFixedThreadPool(threadPoolSize)))
-                .handle(fileProcessorValidate(fileIntegrationService, errorFolder))
+                .handle(fileProcessorValidate(fileIntegrationService))
 
                 .channel(MessageChannels.executor(Executors.newFixedThreadPool(threadPoolSize)))
-                .handle(fileProcessorSendToArtemis(fileIntegrationService, errorFolder))
+                .handle(fileProcessorSendToArtemis(fileIntegrationService))
 
                 .transform(FileProcessingState::getFile)
                 .channel(MessageChannels.queue(500))
@@ -83,7 +83,7 @@ public class FileIntegrationConfig {
 
 
     @Bean
-    public GenericHandler<File> fileProcessorInitial(FileIntegrationService fileIntegrationService, String errorFolder) {
+    public GenericHandler<File> fileProcessorInitial(FileIntegrationService fileIntegrationService) {
         return (file, _) -> {
             Long insertedId = fileIntegrationService.handleAndInitialPersistPrintingData(file);
             if (insertedId == null) {
@@ -96,7 +96,7 @@ public class FileIntegrationConfig {
     }
 
     @Bean
-    public GenericHandler<FileProcessingState> fileProcessorValidate(FileIntegrationService fileIntegrationService, String errorFolder) {
+    public GenericHandler<FileProcessingState> fileProcessorValidate(FileIntegrationService fileIntegrationService) {
         return (fileProcessingState, _) -> {
             if (fileProcessingState.getInsertedId() == null) return fileProcessingState;
             PrintingDataEntity validatedEntity = fileIntegrationService.handleAndValidatePrintingData(fileProcessingState.getInsertedId(), PrintingWayType.ARTEMIS);
@@ -112,7 +112,7 @@ public class FileIntegrationConfig {
     }
 
     @Bean
-    public GenericHandler<FileProcessingState> fileProcessorSendToArtemis(FileIntegrationService fileIntegrationService, String errorFolder) {
+    public GenericHandler<FileProcessingState> fileProcessorSendToArtemis(FileIntegrationService fileIntegrationService) {
         return (fileProcessingState, _) -> {
             if (fileProcessingState.getInsertedId() == null) return fileProcessingState;
             if (fileProcessingState.getPrintingDataEntity().getPrintingWayType() == PrintingWayType.ARTEMIS) {
